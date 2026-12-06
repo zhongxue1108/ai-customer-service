@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 客服機器人</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, "Microsoft JhengHei", sans-serif; background: linear-gradient(135deg, #dbeafe, #f5eafe); min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.chat { width: min(520px, 100%); background: white; border-radius: 18px; box-shadow: 0 12px 35px #33415525; overflow: hidden; }
+header { background: #2563eb; color: white; padding: 20px; }
+header h1 { margin: 0 0 5px; font-size: 22px; }
+header p { margin: 0; opacity: .9; font-size: 14px; }
+#messages { height: 390px; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot { background: #f1f5f9; align-self: flex-start; }
+.user { background: #2563eb; color: white; align-self: flex-end; }
+form { display: flex; gap: 8px; padding: 14px; border-top: 1px solid #e2e8f0; }
+input { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; font-size: 16px; outline-color: #2563eb; }
+button { border: 0; border-radius: 10px; padding: 0 18px; background: #2563eb; color: white; font-size: 15px; cursor: pointer; }
+button:hover { background: #1d4ed8; }
+.hint { color: #64748b; font-size: 12px; padding: 0 18px 14px; }
+</style>
+</head>
+<body>
+<main class="chat">
+<header><h1>🤖 AI 客服機器人</h1><p>你好！有任何問題都可以問我。</p></header>
+<section id="messages" aria-live="polite"><div class="msg bot">您好！我是 AI 客服小幫手。您可以詢問營業時間、付款方式、退貨或聯絡客服。</div></section>
+<form id="chat-form"><input id="question" aria-label="您的問題" autocomplete="off" placeholder="請輸入您的問題..." maxlength="1000" required><button type="submit">送出</button></form>
+<div class="hint">範例：你們幾點營業？／可以退貨嗎？／有哪些付款方式？</div>
+</main>
+<script>
+const form = document.getElementById('chat-form');
+const input = document.getElementById('question');
+const messages = document.getElementById('messages');
+function getReply(message) {
+  const text = message.toLowerCase();
+  const rules = [
+    [['營業','幾點','時間','開門'], '我們的服務時間是週一至週五 09:00～18:00，例假日公休。'],
+    [['退貨','退費','退款','換貨'], '商品到貨後 7 天內可以申請退貨，請保持商品完整並提供訂單編號。'],
+    [['付款','支付','刷卡','付錢'], '目前提供信用卡、銀行轉帳及貨到付款（示範資訊，請依實際商店修改）。'],
+    [['運費','配送','寄送','到貨'], '一般訂單約 2～4 個工作天送達；實際時間會依配送地區而不同。'],
+    [['聯絡','電話','客服','真人'], '您可以寄信至 service@example.com 聯絡客服，服務時間為週一至週五 09:00～18:00。'],
+    [['你好','嗨','哈囉','您好'], '您好！很高興為您服務，請問有什麼問題呢？']
+  ];
+  for (const [words, reply] of rules) {
+    if (words.some(word => text.includes(word))) return reply;
+  }
+  return '抱歉，我目前還不清楚這個問題。您可以換個方式描述，或輸入「聯絡客服」尋求真人協助。';
+}
+function addMessage(text, who) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const question = input.value.trim();
+  if (!question) return;
+  addMessage(question, 'user');
+  input.value = '';
+  addMessage(getReply(question), 'bot');
+  input.focus();
+});
+</script>
+</body>
+</html>
